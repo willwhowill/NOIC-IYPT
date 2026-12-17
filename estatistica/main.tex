@@ -1,0 +1,1363 @@
+\documentclass[12pt, a4paper]{article}
+
+% ─── Packages ──────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+\usepackage{geometry}
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=2.8cm, right=2.8cm}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta, calc, patterns, decorations.pathmorphing,
+  decorations.markings, shapes.geometric, fit, positioning,
+  intersections
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usepgfplotslibrary{statistics, fillbetween}
+
+\pgfmathdeclarefunction{lngamma}{1}{%
+  \pgfmathparse{%
+    #1*ln(#1) - #1 - 0.5*ln(#1/(2*pi)) + 1/(12*#1) - 1/(360*#1*#1*#1) + 1/(1260*#1*#1*#1*#1*#1)%
+  }%
+}
+\pgfmathdeclarefunction{gamma}{1}{%
+  \pgfmathparse{exp(lngamma(#1))}%
+}
+
+
+
+\usepackage{xcolor}
+\definecolor{azul}{HTML}{1A73E8}
+\definecolor{cinza}{HTML}{5F6368}
+\definecolor{verde}{HTML}{188038}
+\definecolor{vermelho}{HTML}{C5221F}
+\definecolor{laranja}{HTML}{E37400}
+\definecolor{lilas}{HTML}{7B2FBE}
+\definecolor{bglight}{HTML}{F8F9FA}
+\definecolor{bgdark}{HTML}{E8EAED}
+\definecolor{linha}{HTML}{DADCE0}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, itemsep=2pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=*, itemsep=2pt, topsep=4pt}
+
+\usepackage{mdframed}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\vspace{-2pt}\rule{\linewidth}{0.8pt}\vspace{4pt}]
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{}{0em}{}
+\titlespacing{\section}{0pt}{20pt}{8pt}
+\titlespacing{\subsection}{0pt}{14pt}{4pt}
+\titlespacing{\subsubsection}{0pt}{10pt}{3pt}
+
+\usepackage{parskip}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+\usepackage{siunitx}
+\sisetup{uncertainty-mode=separate}
+
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=azul, urlcolor=azul, citecolor=cinza}
+
+% ─── Ambientes ─────────────────────────────────────────────────────────────
+\tcbset{
+  caixadef/.style={
+    enhanced, breakable,
+    colback=bglight, colframe=linha,
+    boxrule=0.6pt, arc=3pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt,
+    fonttitle=\bfseries\small,
+    attach boxed title to top left={yshift=-2mm, xshift=6pt},
+    boxed title style={colback=white, colframe=linha, boxrule=0.6pt, arc=2pt}
+  },
+  caixadest/.style={
+    enhanced, breakable,
+    colback=azul!5, colframe=azul,
+    boxrule=1pt, arc=3pt,
+    left=8pt, right=8pt, top=6pt, bottom=6pt
+  },
+  caixaaviso/.style={
+    enhanced,
+    colback=laranja!8, colframe=laranja,
+    boxrule=0.8pt, arc=3pt,
+    left=8pt, right=8pt, top=5pt, bottom=5pt
+  }
+}
+
+\newcommand{\definicao}[2]{%
+  \begin{tcolorbox}[caixadef, title=#1]
+    #2
+  \end{tcolorbox}
+}
+
+\newcommand{\destaque}[1]{%
+  \begin{tcolorbox}[caixadest]
+    #1
+  \end{tcolorbox}
+}
+
+\newcommand{\atencao}[1]{%
+  \begin{tcolorbox}[caixaaviso]
+    \textbf{Aten\c{c}\~ao:} #1
+  \end{tcolorbox}
+}
+
+% ─── Comandos matemáticos ──────────────────────────────────────────────────
+\DeclareMathOperator{\cov}{cov}
+\DeclareMathOperator{\E}{\mathbb{E}}
+\DeclareMathOperator{\Var}{\mathrm{Var}}
+
+% ─── Cabeçalho ─────────────────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\textcolor{cinza}{Guia de Estat\'istica --- IYPT}}
+\fancyhead[R]{\small\textcolor{cinza}{\thepage}}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\begin{document}
+% ═══════════════════════════════════════════════════════════════════════════
+
+% ─── Título ────────────────────────────────────────────────────────────────
+\begin{center}
+  {\LARGE\bfseries Guia de Estat\'istica para o IYPT}\\[6pt]
+  {\normalsize\textcolor{cinza}{Do tratamento de dados \`a an\'alise avan\c{c}ada de incertezas}}
+\end{center}
+\vspace{4pt}
+\rule{\linewidth}{1.2pt}
+\vspace{8pt}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Conceitos Fundamentais}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Toda medi\c{c}\~ao experimental carrega uma limita\c{c}\~ao intr\'inseca: n\~ao existe medida perfeita. O conjunto de conceitos abaixo forma o vocabul\'ario b\'asico com que f\'isicos descrevem e comunicam essa imperfeic\~ao de maneira rigorosa.
+
+\subsection{Erro, incerteza, precis\~ao, exatid\~ao e vi\'es}
+
+\definicao{Erro}{
+O \textbf{erro} de uma medi\c{c}\~ao \'e a diferen\c{c}a entre o valor medido $x$ e o valor verdadeiro $\mu$:
+\[
+  \varepsilon = x - \mu
+\]
+Na pr\'atica, $\mu$ \'e desconhecido. Por isso, o conceito de \emph{incerteza} \'e operacionalmente mais \'util do que o de erro.
+}
+
+\definicao{Incerteza}{
+A \textbf{incerteza} $u$ \'e um par\^ametro que caracteriza a dispers\~ao dos valores que poderiam ser razoavelmente atribu\'idos ao mensurando. N\~ao \'e um erro --- \'e uma estimativa da faixa de valores poss\'iveis para o resultado.
+}
+
+A distin\c{c}\~ao entre \textbf{precis\~ao} e \textbf{exatid\~ao} \'e central em metrologia:
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+  % Alvo 1 – alta precisão, baixa exatidão
+  \begin{scope}[xshift=0cm]
+    \foreach \r/\c in {1.5/bgdark, 1.0/white, 0.5/bgdark}{
+      \fill[\c] (0,0) circle (\r);
+      \draw[linha, line width=0.5pt] (0,0) circle (\r);
+    }
+    \draw[vermelho!60, line width=0.4pt] (-1.5,0)--(1.5,0);
+    \draw[vermelho!60, line width=0.4pt] (0,-1.5)--(0,1.5);
+    \foreach \x/\y in {0.70/0.60, 0.75/0.75, 0.65/0.70, 0.80/0.65, 0.70/0.80}{
+      \fill[azul] (\x,\y) circle (1.8pt);
+    }
+    \node[below, font=\small\bfseries] at (0,-1.85) {Alta precis\~ao};
+    \node[below, font=\scriptsize] at (0,-2.3) {\textcolor{cinza}{Baixa exatid\~ao}};
+  \end{scope}
+  % Alvo 2 – baixa precisão, alta exatidão
+  \begin{scope}[xshift=4.5cm]
+    \foreach \r/\c in {1.5/bgdark, 1.0/white, 0.5/bgdark}{
+      \fill[\c] (0,0) circle (\r);
+      \draw[linha, line width=0.5pt] (0,0) circle (\r);
+    }
+    \draw[vermelho!60, line width=0.4pt] (-1.5,0)--(1.5,0);
+    \draw[vermelho!60, line width=0.4pt] (0,-1.5)--(0,1.5);
+    \foreach \x/\y in {0.10/0.30, -0.40/0.10, 0.30/-0.40, -0.20/-0.30, 0.40/0.20}{
+      \fill[azul] (\x,\y) circle (1.8pt);
+    }
+    \node[below, font=\small\bfseries] at (0,-1.85) {Baixa precis\~ao};
+    \node[below, font=\scriptsize] at (0,-2.3) {\textcolor{cinza}{Alta exatid\~ao}};
+  \end{scope}
+  % Alvo 3 – alta precisão, alta exatidão
+  \begin{scope}[xshift=9cm]
+    \foreach \r/\c in {1.5/bgdark, 1.0/white, 0.5/bgdark}{
+      \fill[\c] (0,0) circle (\r);
+      \draw[linha, line width=0.5pt] (0,0) circle (\r);
+    }
+    \draw[vermelho!60, line width=0.4pt] (-1.5,0)--(1.5,0);
+    \draw[vermelho!60, line width=0.4pt] (0,-1.5)--(0,1.5);
+    \foreach \x/\y in {0.05/0.08, -0.06/0.04, 0.08/-0.05, -0.04/-0.07, 0.03/0.06}{
+      \fill[azul] (\x,\y) circle (1.8pt);
+    }
+    \node[below, font=\small\bfseries] at (0,-1.85) {Alta precis\~ao};
+    \node[below, font=\scriptsize] at (0,-2.3) {\textcolor{cinza}{Alta exatid\~ao}};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Precis\~ao} descreve a reprodutibilidade: medi\c{c}\~oes precisas se agrupam, independentemente de estarem pr\'oximas ao valor verdadeiro. \textbf{Exatid\~ao} descreve o qu\~ao pr\'oximo da verdade est\'a o resultado m\'edio. O \textbf{vi\'es} \'e um desvio sistem\'atico --- uma diferen\c{c}a constante entre o valor medido e o verdadeiro, causada por erros sistem\'aticos como calibra\c{c}\~ao incorreta ou efeito n\~ao modelado.
+
+% ─────────────────────────────────────────────────────────────────────────
+\section{Algarismos Significativos e Arredondamento Cient\'ifico}
+% ─────────────────────────────────────────────────────────────────────────
+
+Algarismos significativos expressam a resolu\c{c}\~ao real de uma medida. N\~ao s\~ao uma conven\c{c}\~ao tipogr\'afica: representam informa\c{c}\~ao f\'isica genu\'ina.
+
+\textbf{Regra pr\'atica:} a incerteza deve ser arredondada para \textbf{1 ou 2 algarismos significativos}, e o valor central deve ser arredondado para a mesma casa decimal da incerteza.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+\textbf{Errado} & \textbf{Correto} & \textbf{Motivo} \\
+\midrule
+$g = 9.81372 \pm 0.04\ \si{\metre\per\second\squared}$ & $g = (9.81 \pm 0.04)\ \si{\metre\per\second\squared}$ & D\'izimos n\~ao t\^em sentido \\
+$R = 1.2 \pm 0.0038\ \si{\ohm}$ & $R = (1.200 \pm 0.004)\ \si{\ohm}$ & Valor alinhado \`a incerteza \\
+$T = 2.456789\ \si{\second}$ & $T = (2.46 \pm 0.01)\ \si{\second}$ & Sempre reportar com incerteza \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\atencao{Nunca reporte um valor sem sua incerteza. Um n\'umero sem incerteza n\~ao \'e um resultado cient\'ifico.}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Estat\'istica Descritiva}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Dado um conjunto de $n$ medi\c{c}\~oes $\{x_1, \ldots, x_n\}$, as estat\'isticas descritivas resumem sua distribui\c{c}\~ao sem assumir nenhum modelo probabil\'istico espec\'ifico.
+
+\subsection{M\'edia, mediana e moda}
+
+\definicao{M\'edia aritm\'etica}{
+\[
+  \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i
+\]
+A m\'edia \'e o estimador de m\'axima verossimilhan\c{c}a do valor central de uma distribui\c{c}\~ao gaussiana. \'E sens\'ivel a \emph{outliers}.
+}
+
+\definicao{Mediana}{
+Valor que divide o conjunto ordenado ao meio. Para $n$ \'impar, \'e o elemento central; para $n$ par, \'e a m\'edia dos dois centrais. A mediana \'e \textbf{robusta}: n\~ao \'e afetada por valores extremos.
+}
+
+\definicao{Moda}{
+O valor (ou intervalo) de maior frequ\^encia. Em dados cont\'inuos, a moda \'e definida no sentido do pico da fun\c{c}\~ao de densidade estimada.
+}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=5.5cm,
+  axis lines=left,
+  xlabel={$x$}, ylabel={Frequ\^encia},
+  xtick=\empty, ytick=\empty,
+  xmin=-0.5, xmax=5.5, ymin=0, ymax=1.25,
+  every axis plot/.append style={thick},
+  clip=false
+]
+  \addplot[azul!60, fill=azul!12, domain=0.1:5, samples=120]
+    {1.1*exp(-0.9*(x-1.2)^2)*0.9 + 0.4*exp(-0.6*(x-2.8)^2)};
+  \draw[vermelho, dashed, line width=0.9pt] (axis cs:1.2,0) -- (axis cs:1.2,0.99);
+  \node[above, font=\scriptsize, text=vermelho] at (axis cs:1.2,0.99) {Moda};
+  \draw[verde, dashed, line width=0.9pt] (axis cs:2.2,0) -- (axis cs:2.2,0.75);
+  \node[above, font=\scriptsize, text=verde] at (axis cs:2.2,0.75) {Mediana};
+  \draw[azul, dashed, line width=0.9pt] (axis cs:2.7,0) -- (axis cs:2.7,0.55);
+  \node[above, font=\scriptsize, text=azul] at (axis cs:2.7,0.55) {M\'edia};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Em distribui\c{c}\~oes sim\'etricas as tr\^es medidas coincidem. Na presen\c{c}a de assimetria, a ordem moda $<$ mediana $<$ m\'edia (ou sua inversa) indica a dire\c{c}\~ao do desvio.
+
+\subsection{Vari\^ancia e desvio padr\~ao}
+
+\definicao{Vari\^ancia amostral}{
+\[
+  s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(x_i - \bar{x})^2
+\]
+O fator $n-1$ (corre\c{c}\~ao de Bessel) torna $s^2$ um estimador \emph{n\~ao viesado} de $\sigma^2$. Usar $n$ no denominador subestima sistematicamente a vari\^ancia da popula\c{c}\~ao.
+}
+
+O \textbf{desvio padr\~ao da m\'edia} (erro padr\~ao) \'e o que entra como incerteza do valor central:
+\[
+  s_{\bar{x}} = \frac{s}{\sqrt{n}} = \sqrt{\frac{1}{n(n-1)}\sum_{i=1}^{n}(x_i-\bar{x})^2}
+\]
+Ele decresce com $1/\sqrt{n}$: quadruplicar o n\'umero de medi\c{c}\~oes reduz o erro padr\~ao \`a metade.
+
+\subsection{Coeficiente de varia\c{c}\~ao}
+
+\[
+  CV = \frac{s}{\bar{x}} \times 100\%
+\]
+
+O coeficiente de varia\c{c}\~ao \'e adimensional e permite comparar a dispers\~ao relativa de grandezas com unidades diferentes. $CV < 5\%$ \'e geralmente considerado baixo; acima de $30\%$ indica alta dispers\~ao relativa.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Distribui\c{c}\~oes de Probabilidade}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Uma distribui\c{c}\~ao de probabilidade descreve como os valores de uma vari\'avel aleat\'oria est\~ao distribu\'idos. No contexto experimental, ela modela o comportamento esperado das flutua\c{c}\~oes de uma medi\c{c}\~ao.
+
+\subsection{Distribui\c{c}\~ao normal (gaussiana)}
+
+Surge naturalmente sempre que o resultado \'e a soma de muitos efeitos aleat\'orios independentes (Teorema Central do Limite).
+
+\[
+  f(x;\mu,\sigma) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right]
+\]
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=5.5cm,
+  axis lines=left,
+  xlabel={$x$}, ylabel={$f(x)$},
+  xmin=-4, xmax=4, ymin=0, ymax=0.48,
+  xtick={-3,-2,-1,0,1,2,3},
+  xticklabels={$\mu{-}3\sigma$,$\mu{-}2\sigma$,$\mu{-}\sigma$,$\mu$,$\mu{+}\sigma$,$\mu{+}2\sigma$,$\mu{+}3\sigma$},
+  ytick=\empty,
+  tick label style={font=\scriptsize},
+  clip=false,
+  every axis plot/.append style={thick}
+]
+  \addplot[name path=gauss, azul, domain=-4:4, samples=200]
+    {1/(sqrt(2*pi))*exp(-x^2/2)};
+  \path[name path=eixo1] (axis cs:-1,0) -- (axis cs:1,0);
+  \addplot[azul!35] fill between[of=gauss and eixo1, soft clip={domain=-1:1}];
+  \path[name path=eixo2a] (axis cs:-2,0) -- (axis cs:-1,0);
+  \path[name path=eixo2b] (axis cs:1,0) -- (axis cs:2,0);
+  \addplot[azul!18] fill between[of=gauss and eixo2a, soft clip={domain=-2:-1}];
+  \addplot[azul!18] fill between[of=gauss and eixo2b, soft clip={domain=1:2}];
+  \path[name path=eixo3a] (axis cs:-3,0) -- (axis cs:-2,0);
+  \path[name path=eixo3b] (axis cs:2,0) -- (axis cs:3,0);
+  \addplot[azul!8] fill between[of=gauss and eixo3a, soft clip={domain=-3:-2}];
+  \addplot[azul!8] fill between[of=gauss and eixo3b, soft clip={domain=2:3}];
+  \node[font=\scriptsize\bfseries, text=azul] at (axis cs:0,0.17) {68.3\%};
+  \node[font=\scriptsize, text=azul!75] at (axis cs:1.65,0.07) {13.6\%};
+  \node[font=\scriptsize, text=azul!75] at (axis cs:-1.65,0.07) {13.6\%};
+  \node[font=\scriptsize, text=azul!55] at (axis cs:2.5,0.024) {2.1\%};
+  \node[font=\scriptsize, text=azul!55] at (axis cs:-2.5,0.024) {2.1\%};
+  \draw[cinza!70, dashed, thin] (axis cs:-1,0)--(axis cs:-1,{1/(sqrt(2*pi))*exp(-0.5)});
+  \draw[cinza!70, dashed, thin] (axis cs:1,0)--(axis cs:1,{1/(sqrt(2*pi))*exp(-0.5)});
+  \draw[cinza!70, dashed, thin] (axis cs:-2,0)--(axis cs:-2,{1/(sqrt(2*pi))*exp(-2)});
+  \draw[cinza!70, dashed, thin] (axis cs:2,0)--(axis cs:2,{1/(sqrt(2*pi))*exp(-2)});
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Os intervalos $[\mu \pm \sigma]$, $[\mu \pm 2\sigma]$ e $[\mu \pm 3\sigma]$ cont\^em respectivamente 68.3\%, 95.4\% e 99.7\% da \' area da distribui\c{c}\~ao --- base dos intervalos de confian\c{c}a na pr\'atica experimental.
+
+\subsection{Distribui\c{c}\~ao uniforme}
+
+Todos os valores em $[a, b]$ s\~ao igualmente prov\'aveis:
+\[
+  f(x) = \frac{1}{b-a}, \quad a \leq x \leq b
+\]
+M\'edia: $\mu = (a+b)/2$. Vari\^ancia: $\sigma^2 = (b-a)^2/12$.
+
+\'E usada para modelar a incerteza de resolu\c{c}\~ao instrumental: se um instrumento tem resolu\c{c}\~ao $\Delta$, a incerteza associada \`a leitura \'e $u = \Delta/(2\sqrt{3})$.
+
+\subsection{Distribui\c{c}\~ao de Poisson}
+
+Modela a contagem de eventos raros em intervalo fixo, dado que os eventos ocorrem a uma taxa m\'edia $\lambda$:
+\[
+  P(k;\lambda) = \frac{\lambda^k e^{-\lambda}}{k!}, \quad k = 0,1,2,\ldots
+\]
+Propriedade central: m\'edia $=$ vari\^ancia $= \lambda$. Para uma contagem $N$, a incerteza estat\'istica \'e $\sqrt{N}$. Isso tem implica\c{c}\~ao direta em experimentos com contagens (radioatividade, f\'otons, part\'iculas).
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=5cm,
+  ybar, bar width=13pt,
+  axis lines=left,
+  xlabel={$k$}, ylabel={$P(k;\lambda)$},
+  xmin=-0.5, xmax=10.5, ymin=0, ymax=0.40,
+  xtick={0,1,...,10},
+  ytick={0,0.1,0.2,0.3},
+  tick label style={font=\scriptsize},
+  legend style={font=\small, at={(0.97,0.95)}, anchor=north east},
+  clip=false
+]
+  \addplot[fill=azul!55, draw=azul!80] coordinates {
+    (0,0.368)(1,0.368)(2,0.184)(3,0.061)(4,0.015)(5,0.003)
+  };
+  \addplot[fill=verde!55, draw=verde!80] coordinates {
+    (0,0.050)(1,0.149)(2,0.224)(3,0.224)(4,0.168)(5,0.101)(6,0.050)(7,0.022)(8,0.008)(9,0.003)
+  };
+  \legend{$\lambda=1$, $\lambda=3$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Distribui\c{c}\~ao $t$ de Student}
+
+Quando $\sigma$ \'e desconhecido e estimado a partir de $n$ amostras, a estat\'istica $t = (\bar{x}-\mu)/s_{\bar{x}}$ segue uma distribui\c{c}\~ao $t$ com $\nu = n-1$ graus de liberdade:
+\[
+  f(t;\nu) = \frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\sqrt{\nu\pi}\,\Gamma\!\left(\frac{\nu}{2}\right)}\left(1+\frac{t^2}{\nu}\right)^{-\frac{\nu+1}{2}}
+\]
+Para $\nu \to \infty$, converge para a normal padr\~ao. Para $\nu$ pequeno, tem caudas mais pesadas --- refletindo a maior incerteza sobre a dispers\~ao real quando se tem poucos dados.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=5cm,
+  axis lines=left,
+  xlabel={$t$}, ylabel={$f(t)$},
+  xmin=-4.5, xmax=4.5, ymin=0, ymax=0.42,
+  xtick={-4,-2,0,2,4}, ytick=\empty,
+  tick label style={font=\scriptsize},
+  legend style={font=\small, at={(0.97,0.95)}, anchor=north east},
+  clip=false,
+  every axis plot/.append style={thick}
+]
+  \addplot[azul, domain=-4.5:4.5, samples=150]
+    {1/(sqrt(2*pi))*exp(-x^2/2)};
+  \addplot[verde, domain=-4.5:4.5, samples=150]
+    {gamma(2.5)/(sqrt(3*pi)*gamma(2))*((1+x^2/3)^(-2.5))};
+  \addplot[vermelho, dashed, domain=-4.5:4.5, samples=150]
+    {gamma(1.5)/(sqrt(pi)*gamma(1))*((1+x^2)^(-1.5))};
+  \legend{Normal ($\nu\to\infty$), $t$ ($\nu=3$), $t$ ($\nu=1$)}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Probabilidade B\'asica}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Independ\^encia de eventos}
+
+Dois eventos $A$ e $B$ s\~ao independentes se e somente se:
+\[
+  P(A \cap B) = P(A)\cdot P(B)
+\]
+Independ\^encia \'e uma hip\'otese, n\~ao algo que se observa diretamente. Em experimentos, assumir independ\^encia das medi\c{c}\~oes \'e equivalente a assumir que cada medi\c{c}\~ao n\~ao \'e influenciada pelo resultado das anteriores --- o que pode ser violado por drift instrumental ou autocorrela\c{c}\~ao do sinal.
+
+\subsection{Probabilidade condicional}
+
+\[
+  P(A \mid B) = \frac{P(A \cap B)}{P(B)}, \quad P(B) > 0
+\]
+$P(A \mid B)$ \'e a probabilidade de $A$ dado que $B$ j\'a ocorreu. Se $A$ e $B$ s\~ao independentes, ent\~ao $P(A \mid B) = P(A)$.
+
+\subsection{Teorema de Bayes}
+
+O Teorema de Bayes descreve como atualizar uma cren\c{c}a \`a luz de nova evid\^encia:
+\[
+  P(H \mid D) = \frac{P(D \mid H)\,P(H)}{P(D)}
+\]
+onde $H$ \'e uma hip\'otese, $D$ s\~ao os dados observados, $P(H)$ \'e a probabilidade \emph{a priori} e $P(H \mid D)$ \'e a \emph{a posteriori}. O fator $P(D \mid H)$ \'e a verossimilhan\c{c}a. No contexto experimental, isso fundamenta a infer\^encia bayesiana: come\c{c}amos com um modelo, observamos dados, e atualizamos nossa estimativa dos par\^ametros.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Incertezas Experimentais}
+% ═══════════════════════════════════════════════════════════════════════════
+
+O formalismo moderno segue o \emph{Guide to the Expression of Uncertainty in Measurement} (GUM, BIPM). Toda incerteza \'e classificada em tipo A ou tipo B, conforme o m\'etodo de avalia\c{c}\~ao.
+
+\subsection{Incerteza Tipo A}
+
+Avaliada por an\'alise estat\'istica de uma s\'erie de observa\c{c}\~oes repetidas:
+\[
+  u_A(\bar{x}) = s_{\bar{x}} = \frac{s}{\sqrt{n}} = \sqrt{\frac{1}{n(n-1)}\sum_{i=1}^{n}(x_i-\bar{x})^2}
+\]
+
+\atencao{A incerteza tipo A decresce com $1/\sqrt{n}$. Para ganhar um fator 10 de precis\~ao, s\~ao necess\'arias 100 vezes mais medi\c{c}\~oes. Esse retorno decrescente tem implica\c{c}\~oes pr\'aticas claras para o planejamento experimental.}
+
+\subsection{Incerteza Tipo B}
+
+Avaliada por outros meios: especifica\c{c}\~oes do fabricante, calibra\c{c}\~oes, literatura, resolu\c{c}\~ao instrumental. Assume-se uma distribui\c{c}\~ao de probabilidade para a grandeza e calcula-se o desvio padr\~ao equivalente.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lll}
+\toprule
+\textbf{Fonte} & \textbf{Distribui\c{c}\~ao} & \textbf{Incerteza padr\~ao} \\
+\midrule
+Resolu\c{c}\~ao $\Delta$ de instrumento digital & Uniforme em $[-\Delta/2,\, +\Delta/2]$ & $u = \Delta/(2\sqrt{3})$ \\
+Especifica\c{c}\~ao retangular $\pm a$ & Uniforme em $[-a,\, +a]$ & $u = a/\sqrt{3}$ \\
+Especifica\c{c}\~ao gaussiana $\pm 2\sigma$ & Normal & $u = a/2$ \\
+Toler\^ancia $\pm a$ sem informa\c{c}\~ao & Triangular & $u = a/\sqrt{6}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Incerteza combinada}
+
+Quando uma grandeza \'e determinada a partir de v\'arias fontes de incerteza independentes $u_i$:
+\[
+  u_c = \sqrt{\sum_{i} u_i^2}
+\]
+
+As incertezas se somam em quadratura --- n\~ao linearmente. A maior fonte de incerteza domina: se $u_1 \gg u_2$, ent\~ao $u_c \approx u_1$. Reduzir fontes menores tem impacto negligenci\'avel.
+
+\begin{center}
+\begin{tikzpicture}
+  \def\ua{2.2} \def\ub{1.1}
+  \draw[->, cinza, thin] (-0.3,0) -- (4.5,0) node[right, font=\small] {};
+  \draw[->, cinza, thin] (0,-0.3) -- (0,3.0) node[above, font=\small] {};
+  \draw[-{Stealth}, azul, line width=1.5pt] (0,0) -- (\ua,0)
+    node[below, font=\small, text=azul, yshift=-4pt] {$u_A$};
+  \draw[-{Stealth}, verde, line width=1.5pt] (\ua,0) -- (\ua,\ub)
+    node[right, font=\small, text=verde, xshift=3pt] {$u_B$};
+  \pgfmathsetmacro{\uc}{sqrt(\ua*\ua+\ub*\ub)}
+  \draw[-{Stealth}, vermelho, line width=1.5pt] (0,0) -- (\ua,\ub)
+    node[above right, font=\small, text=vermelho] {$u_c = \sqrt{u_A^2 + u_B^2}$};
+  \draw[cinza, thin] (\ua-0.18,0) -- (\ua-0.18,0.18) -- (\ua,0.18);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Incerteza expandida e fator de cobertura}
+
+\[
+  U = k \cdot u_c
+\]
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+\textbf{Fator} $k$ & \textbf{N\'ivel de confian\c{c}a} (normal) & \textbf{Uso t\'ipico} \\
+\midrule
+1 & 68.3\% & Incerteza padr\~ao \\
+2 & 95.4\% & Publica\c{c}\~oes cient\'ificas \\
+3 & 99.7\% & Seguran\c{c}a industrial \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Propaga\c{c}\~ao de Incertezas}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Na maioria dos experimentos, a grandeza de interesse $Y = f(X_1, \ldots, X_n)$ \'e calculada a partir de grandezas medidas. A propaga\c{c}\~ao responde: como a incerteza nas entradas se propaga para a sa\'ida?
+
+\subsection{Lei de propaga\c{c}\~ao por derivadas parciais}
+
+Para entradas n\~ao correlacionadas:
+\[
+  u_c^2(y) = \sum_{i=1}^{n} \left(\frac{\partial f}{\partial x_i}\right)^2 u^2(x_i)
+\]
+O coeficiente $c_i = \partial f/\partial x_i$ \'e o \textbf{coeficiente de sensibilidade}: indica quanto $y$ muda para uma varia\c{c}\~ao unit\'aria em $x_i$.
+
+\subsection{Casos comuns}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{lll}
+\toprule
+\textbf{Fun\c{c}\~ao} & \textbf{Propaga\c{c}\~ao} & \textbf{Forma relativa} \\
+\midrule
+$y = ax + bz$ & $u_y = \sqrt{a^2u_x^2 + b^2u_z^2}$ & --- \\
+$y = x \cdot z$ & $u_y = y\sqrt{(u_x/x)^2+(u_z/z)^2}$ & $u_y/y = \sqrt{(u_x/x)^2+(u_z/z)^2}$ \\
+$y = x^n$ & $u_y = |n|\,y\,(u_x/x)$ & $u_y/y = |n|\,u_x/x$ \\
+$y = \ln x$ & $u_y = u_x/|x|$ & --- \\
+$y = e^x$ & $u_y = y\,u_x$ & $u_y/y = u_x$ \\
+$y = \sin x$ & $u_y = |\cos x|\,u_x$ & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\atencao{A propaga\c{c}\~ao por derivadas \'e uma aproxima\c{c}\~ao linear (Taylor de 1\textsuperscript{a} ordem). \'E v\'alida quando as incertezas s\~ao pequenas comparadas \`a escala de varia\c{c}\~ao da fun\c{c}\~ao. Para fun\c{c}\~oes altamente n\~ao-lineares ou incertezas grandes, m\'etodos de Monte Carlo s\~ao mais confi\'aveis.}
+
+\subsection{Vari\'aveis correlacionadas e covari\^ancia}
+
+Quando as entradas s\~ao correlacionadas, a f\'ormula completa inclui termos cruzados:
+\[
+  u_c^2(y) = \sum_{i=1}^{n}\sum_{j=1}^{n} \frac{\partial f}{\partial x_i}\frac{\partial f}{\partial x_j}\cov(x_i, x_j)
+\]
+onde $\cov(x_i, x_j) = r_{ij}\,u(x_i)\,u(x_j)$ e $r_{ij}$ \'e o coeficiente de correla\c{c}\~ao. Para $r_{ij} = 0$ recuperamos a soma em quadratura. Para $r_{ij} = 1$, as incertezas se somam linearmente --- podendo ser significativamente maior.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{An\'alise Gr\'afica}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Um gr\'afico bem constru\'ido \'e uma ferramenta anal\'itica, n\~ao apenas ilustrativa. Permite identificar outliers, verificar a forma funcional, detectar drift e comunicar resultados de maneira imediata.
+
+\subsection{Escolha de escala: linear, log-log e semilog}
+
+A escolha deve ser guiada pela natureza esperada da rela\c{c}\~ao funcional. Em escala \textbf{log-log}, leis de pot\^encia $y = ax^b$ aparecem como retas com inclina\c{c}\~ao $b$. Em escala \textbf{semilog} ($y$ em log), rela\c{c}\~oes exponenciais $y = ae^{bx}$ aparecem como retas com inclina\c{c}\~ao $b$.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  name=ax1,
+  width=5.2cm, height=4.5cm,
+  axis lines=left,
+  title={\small Linear},
+  xlabel={$x$}, ylabel={$y$},
+  xmin=0.1, xmax=5, ymin=0, ymax=30,
+  xtick={1,2,3,4,5}, ytick={0,10,20,30},
+  tick label style={font=\scriptsize},
+  title style={font=\small\bfseries},
+  clip=false
+]
+  \addplot[azul, thick, domain=0.2:5, samples=80] {x^2};
+  \addplot[verde, dashed, thick, domain=0.2:5, samples=80] {5*x};
+  \addplot[vermelho, dotted, thick, domain=0.2:4.5, samples=80] {0.5*exp(0.7*x)};
+  \node[font=\tiny, text=azul] at (axis cs:3.7,16) {$x^2$};
+  \node[font=\tiny, text=verde] at (axis cs:4.5,25) {$5x$};
+  \node[font=\tiny, text=vermelho] at (axis cs:3.0,9) {$e^{0.7x}$};
+\end{axis}
+\begin{axis}[
+  name=ax2,
+  at={(ax1.east)}, anchor=west, xshift=1cm,
+  width=5.2cm, height=4.5cm,
+  axis lines=left,
+  title={\small Log-log},
+  xlabel={$\ln x$}, ylabel={$\ln y$},
+  xmode=log, ymode=log,
+  xmin=0.2, xmax=5, ymin=0.1, ymax=30,
+  tick label style={font=\scriptsize},
+  title style={font=\small\bfseries},
+  clip=false
+]
+  \addplot[azul, thick, domain=0.2:5, samples=80] {x^2};
+  \addplot[vermelho, dotted, thick, domain=0.2:4.5, samples=80] {0.5*exp(0.7*x)};
+  \node[font=\tiny, text=azul] at (axis cs:3.5,7) {reta};
+  \node[font=\tiny, text=vermelho] at (axis cs:1.5,4) {curva};
+\end{axis}
+\begin{axis}[
+  name=ax3,
+  at={(ax2.east)}, anchor=west, xshift=1cm,
+  width=5.2cm, height=4.5cm,
+  axis lines=left,
+  title={\small Semilog},
+  xlabel={$x$}, ylabel={$\ln y$},
+  ymode=log,
+  xmin=0.1, xmax=5, ymin=0.5, ymax=30,
+  xtick={0,1,...,5},
+  tick label style={font=\scriptsize},
+  title style={font=\small\bfseries},
+  clip=false
+]
+  \addplot[verde, dashed, thick, domain=0.2:5, samples=80] {5*x};
+  \addplot[vermelho, dotted, thick, domain=0.2:4.5, samples=80] {0.5*exp(0.7*x)};
+  \node[font=\tiny, text=verde] at (axis cs:3.5,22) {curva};
+  \node[font=\tiny, text=vermelho] at (axis cs:3.8,5) {reta};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Barras de erro}
+
+Barras de erro devem representar \textbf{uma incerteza padr\~ao} ($k=1$, 68\%) ou \textbf{incerteza expandida} ($k=2$, 95\%), com o crit\'erio especificado na legenda. Barras muito pequenas para serem vis\'iveis devem ser mencionadas no texto.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=5.5cm,
+  axis lines=left,
+  xlabel={$x$\ (s)}, ylabel={$y$\ (m)},
+  xmin=0, xmax=5, ymin=0, ymax=45,
+  xtick={0,1,...,4}, ytick={0,10,20,30,40},
+  tick label style={font=\scriptsize},
+  clip=false
+]
+  \addplot[only marks, mark=*, mark size=1.8pt, azul,
+    error bars/.cd, y dir=both, y explicit, x dir=both, x explicit]
+  coordinates {
+    (0.5, 3.2)  +- (0.05, 0.8)
+    (1.0, 5.8)  +- (0.05, 1.1)
+    (1.5, 10.1) +- (0.05, 1.4)
+    (2.0, 14.3) +- (0.05, 1.2)
+    (2.5, 19.8) +- (0.05, 1.5)
+    (3.0, 26.2) +- (0.05, 1.3)
+    (3.5, 33.7) +- (0.05, 1.8)
+    (4.0, 36.9) +- (0.05, 1.6)
+  };
+  \addplot[vermelho, thick, domain=0:4.5, samples=60] {2.5*x^2};
+  \node[font=\scriptsize, text=vermelho] at (axis cs:4.2,35) {$y = 2.5\,x^2$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Lineariza\c{c}\~ao de Modelos}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Linearizar permite identificar rapidamente o tipo de rela\c{c}\~ao e verificar visualmente a qualidade do ajuste.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{llll}
+\toprule
+\textbf{Modelo} & \textbf{Equa\c{c}\~ao} & \textbf{Lineariza\c{c}\~ao} & \textbf{Plot} \\
+\midrule
+Lei de pot\^encia & $y = a x^b$ & $\ln y = \ln a + b \ln x$ & $\ln y$ vs $\ln x$ \\
+Exponencial & $y = a e^{bx}$ & $\ln y = \ln a + bx$ & $\ln y$ vs $x$ \\
+Logar\'itmica & $y = a \ln x + b$ & (j\'a \'e linear em $\ln x$) & $y$ vs $\ln x$ \\
+Pot\^encia inversa & $y = a / x^b$ & $\ln y = \ln a - b\ln x$ & $\ln y$ vs $\ln x$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\atencao{Ao linearizar, as incertezas tamb\'em se transformam. Se $Y = \ln y$, ent\~ao $u_Y = u_y/y$. O ajuste linear deve ser feito com as incertezas propagadas para a nova vari\'avel --- ignor\'a-las introduz vi\'es nos par\^ametros.}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Ajuste de Curvas}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{M\'etodo dos m\'inimos quadrados}
+
+Encontra os par\^ametros $\bm{\theta}$ que minimizam a soma dos quadrados dos res\'iduos ponderados:
+\[
+  \chi^2(\bm{\theta}) = \sum_{i=1}^{n} \frac{[y_i - f(x_i; \bm{\theta})]^2}{\sigma_i^2}
+\]
+Sem pondera\c{c}\~ao (todos $\sigma_i$ iguais), todos os pontos contribuem igualmente --- v\'alido somente se as incertezas s\~ao homog\^eneas.
+
+\subsection{Regress\~ao linear}
+
+Para $f(x) = a + bx$, a solu\c{c}\~ao anal\'itica com pesos $w_i = 1/\sigma_i^2$ \'e:
+\[
+  b = \frac{W\sum w_i x_i y_i - \sum w_i x_i \sum w_i y_i}{W \sum w_i x_i^2 - \left(\sum w_i x_i\right)^2}, \quad a = \frac{\sum w_i y_i - b\sum w_i x_i}{W}
+\]
+onde $W = \sum w_i$.
+
+\subsection{Regress\~ao polinomial e ajustes n\~ao-lineares}
+
+Para um polin\^omio de grau $p$, o problema se reduz a um sistema linear: $\bm{a} = (\mathbf{A}^T \mathbf{W} \mathbf{A})^{-1} \mathbf{A}^T \mathbf{W} \bm{y}$, onde $A_{ij} = x_i^{j-1}$.
+
+Para modelos onde par\^ametros entram n\~ao-linearmente (ex: $y = A\sin(\omega t + \phi)$ com $\omega$ desconhecido), usa-se minimiza\c{c}\~ao num\'erica iterativa. O algoritmo de \textbf{Levenberg-Marquardt} \'e o padr\~ao: combina gradiente descendente (robusto longe do m\'inimo) com Gauss-Newton (r\'apido perto). Em Python: \texttt{scipy.optimize.curve\_fit}.
+
+\subsection{Ajustes exponenciais e senoidais}
+
+Para $y = A e^{-bx} + c$, a fun\c{c}\~ao \'e n\~ao-linear em $b$ e $c$ --- n\~ao h\'a solu\c{c}\~ao fechada. O ajuste num\'erico requer chutes iniciais razo\'aveis. Uma estrat\'egia: estimar $A$ e $b$ graficamente em escala semilog, depois usar esses valores como ponto de partida.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Par\^ametros Ajustados e Suas Incertezas}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Matriz de covari\^ancia dos par\^ametros}
+
+A incerteza dos par\^ametros vem da curvatura da superf\'icie $\chi^2$ ao redor do m\'inimo:
+\[
+  \mathbf{C} = \left(\mathbf{J}^T \mathbf{W} \mathbf{J}\right)^{-1}
+\]
+onde $\mathbf{J}$ \'e a matriz jacobiana ($J_{ij} = \partial f(x_i)/\partial \theta_j$). A incerteza de cada par\^ametro \'e $u(\theta_k) = \sqrt{C_{kk}}$, e a correla\c{c}\~ao entre par\^ametros $k$ e $l$ \'e:
+\[
+  r_{kl} = \frac{C_{kl}}{\sqrt{C_{kk}C_{ll}}}
+\]
+
+\subsection{Interpreta\c{c}\~ao geom\'etrica: contornos de $\chi^2$}
+
+Os contornos de $\Delta\chi^2 = 1$ e $\Delta\chi^2 = 4$ no espa\c{c}o de par\^ametros correspondem a 1$\sigma$ e 2$\sigma$ para 2 par\^ametros. Quando os eixos da elipse s\~ao alinhados com os eixos dos par\^ametros, n\~ao h\'a correla\c{c}\~ao. Correla\c{c}\~ao alta ($|r| \to 1$) indica que os par\^ametros n\~ao s\~ao bem determinados independentemente --- variar um \'e compensado variando o outro.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.5cm, height=6cm,
+  axis lines=center,
+  xlabel={$\theta_1$}, ylabel={$\theta_2$},
+  xmin=-3.5, xmax=3.5, ymin=-3.5, ymax=3.5,
+  xtick=\empty, ytick=\empty,
+  clip=false
+]
+  % Sem correlação
+  \addplot[azul, thick, domain=0:360, samples=100] ({1.3*cos(x)},{0.7*sin(x)});
+  \addplot[azul!40, domain=0:360, samples=100] ({2.0*cos(x)},{1.1*sin(x)});
+  \node[text=azul, font=\scriptsize\bfseries] at (axis cs:0.5,2.5) {$r\approx 0$};
+  % Com correlação forte (elipse inclinada, deslocada)
+  \addplot[vermelho, thick, domain=0:360, samples=100]
+    ({-2.5+1.3*cos(x)-0.4*sin(x)},{0.8*cos(x)+1.0*sin(x)});
+  \addplot[vermelho!40, domain=0:360, samples=100]
+    ({-2.5+2.0*cos(x)-0.6*sin(x)},{1.2*cos(x)+1.5*sin(x)});
+  \node[text=vermelho, font=\scriptsize\bfseries] at (axis cs:-2.5,2.8) {$r\approx 0.9$};
+  \node[text=azul, font=\tiny] at (axis cs:2.5,0.3) {$1\sigma$};
+  \node[text=azul, font=\tiny] at (axis cs:2.5,-0.5) {$2\sigma$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Avalia\c{c}\~ao da Qualidade do Ajuste}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Res\'iduos e res\'iduos normalizados}
+
+O res\'iduo do ponto $i$ \'e $r_i = y_i - f(x_i;\hat{\bm{\theta}})$. O res\'iduo normalizado \'e $r_i / \sigma_i$. Se o modelo \'e correto e as incertezas est\~ao bem estimadas, os res\'iduos normalizados devem:
+\begin{itemize}
+  \item Ter distribui\c{c}\~ao aproximadamente normal com m\'edia 0 e desvio padr\~ao 1
+  \item Ser aleat\'orios, sem estrutura sistem\'atica em fun\c{c}\~ao de $x$
+  \item N\~ao apresentar nenhum ponto com $|r_i/\sigma_i| > 3$ consistentemente
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    name=plot1,
+    width=6cm, height=4cm,
+    axis lines=left,
+    xlabel={$x$}, ylabel={Res\'iduo normalizado},
+    xmin=0, xmax=5.5, ymin=-3.5, ymax=3.5,
+    xtick={0,1,...,5}, ytick={-3,-1,0,1,3},
+    tick label style={font=\scriptsize},
+    title={\small Bom ajuste},
+    title style={font=\small\bfseries},
+    clip=false
+  ]
+    \draw[cinza!60, dashed, thin] (axis cs:0,2)--(axis cs:5.5,2);
+    \draw[cinza!60, dashed, thin] (axis cs:0,-2)--(axis cs:5.5,-2);
+    \draw[cinza!30, thin] (axis cs:0,0)--(axis cs:5.5,0);
+    \addplot[only marks, mark=*, mark size=1.5pt, azul] coordinates {
+      (0.5,0.4)(1.0,-0.8)(1.5,1.1)(2.0,-0.3)(2.5,0.9)(3.0,-1.2)(3.5,0.6)(4.0,-0.5)(4.5,1.3)(5.0,-0.7)
+    };
+  \end{axis}
+  \begin{axis}[
+    name=plot2,
+    at={(plot1.east)}, anchor=west, xshift=1.5cm,
+    width=6cm, height=4cm,
+    axis lines=left,
+    xlabel={$x$}, ylabel={Res\'iduo normalizado},
+    xmin=0, xmax=5.5, ymin=-3.5, ymax=3.5,
+    xtick={0,1,...,5}, ytick={-3,-1,0,1,3},
+    tick label style={font=\scriptsize},
+    title={\small Modelo incorreto},
+    title style={font=\small\bfseries},
+    clip=false
+  ]
+    \draw[cinza!60, dashed, thin] (axis cs:0,2)--(axis cs:5.5,2);
+    \draw[cinza!60, dashed, thin] (axis cs:0,-2)--(axis cs:5.5,-2);
+    \draw[cinza!30, thin] (axis cs:0,0)--(axis cs:5.5,0);
+    \addplot[only marks, mark=*, mark size=1.5pt, vermelho] coordinates {
+      (0.5,2.2)(1.0,1.8)(1.5,0.6)(2.0,-0.3)(2.5,-1.5)(3.0,-2.3)(3.5,-2.8)(4.0,-1.9)(4.5,-0.8)(5.0,0.4)
+    };
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Coeficiente de determina\c{c}\~ao $R^2$}
+
+\[
+  R^2 = 1 - \frac{\sum_i(y_i - \hat{y}_i)^2}{\sum_i(y_i - \bar{y})^2}
+\]
+
+$R^2 = 1$ \'e ajuste perfeito; $R^2 = 0$ significa que o modelo n\~ao melhora nada em rela\c{c}\~ao \`a m\'edia. \textbf{Aten\c{c}\~ao:} $R^2$ alto n\~ao garante que o modelo \'e correto --- apenas que ele reproduz os dados. Um polin\^omio de grau $n-1$ sempre tem $R^2 = 1$ para $n$ pontos.
+
+\subsection{Qui-quadrado e qui-quadrado reduzido}
+
+\[
+  \chi^2 = \sum_{i=1}^n \frac{(y_i - f(x_i;\hat{\bm{\theta}}))^2}{\sigma_i^2}, \qquad
+  \chi^2_{\text{red}} = \frac{\chi^2}{\nu}, \quad \nu = n - p
+\]
+
+O qui-quadrado reduzido tem valor esperado 1 para um bom ajuste:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Valor de} $\chi^2_\text{red}$ & \textbf{Diagn\'ostico} \\
+\midrule
+$\approx 1$ & Modelo adequado, incertezas bem estimadas \\
+$\gg 1$ & Modelo inadequado \emph{ou} incertezas subestimadas \\
+$\ll 1$ & Incertezas superestimadas \emph{ou} dados interpolados \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Correla\c{c}\~ao Estat\'istica}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Covari\^ancia e correla\c{c}\~ao de Pearson}
+
+\[
+  \cov(X,Y) = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}), \qquad
+  r = \frac{\cov(X,Y)}{s_X\,s_Y} \in [-1,\,1]
+\]
+
+$r = 1$: correla\c{c}\~ao linear perfeita positiva. $r = -1$: perfeita negativa. $r = 0$: sem correla\c{c}\~ao \emph{linear} (mas pode haver rela\c{c}\~ao n\~ao-linear).
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    name=r1, width=4.3cm, height=4cm, axis lines=left,
+    xmin=-3,xmax=3,ymin=-3,ymax=3, xtick=\empty, ytick=\empty,
+    title={\small $r = 0.95$}, title style={font=\small\bfseries, text=azul}
+  ]
+    \addplot[only marks, mark=*, mark size=1pt, azul, opacity=0.75] coordinates {
+      (-2.1,-1.9)(-1.8,-1.5)(-1.5,-1.2)(-1.2,-1.3)(-0.9,-0.8)(-0.6,-0.5)(-0.3,-0.2)
+      (0,0.1)(0.3,0.4)(0.6,0.5)(0.9,0.9)(1.2,1.0)(1.5,1.3)(1.8,1.7)(2.1,2.0)
+    };
+  \end{axis}
+  \begin{axis}[
+    name=r2, at={(r1.east)}, anchor=west, xshift=0.8cm,
+    width=4.3cm, height=4cm, axis lines=left,
+    xmin=-3,xmax=3,ymin=-3,ymax=3, xtick=\empty, ytick=\empty,
+    title={\small $r \approx 0$}, title style={font=\small\bfseries, text=cinza}
+  ]
+    \addplot[only marks, mark=*, mark size=1pt, cinza, opacity=0.75] coordinates {
+      (-2.1,0.8)(-1.8,-1.3)(-1.5,2.1)(-1.2,-0.5)(-0.9,1.4)(-0.6,-1.8)(-0.3,0.3)
+      (0,-1.1)(0.3,1.7)(0.6,-0.2)(0.9,0.9)(1.2,-1.5)(1.5,0.4)(1.8,2.0)(2.1,-0.7)
+    };
+  \end{axis}
+  \begin{axis}[
+    name=r3, at={(r2.east)}, anchor=west, xshift=0.8cm,
+    width=4.3cm, height=4cm, axis lines=left,
+    xmin=-3,xmax=3,ymin=-3,ymax=3, xtick=\empty, ytick=\empty,
+    title={\small $r = -0.95$}, title style={font=\small\bfseries, text=vermelho}
+  ]
+    \addplot[only marks, mark=*, mark size=1pt, vermelho, opacity=0.75] coordinates {
+      (-2.1,2.0)(-1.8,1.6)(-1.5,1.3)(-1.2,1.4)(-0.9,0.9)(-0.6,0.6)(-0.3,0.1)
+      (0,-0.1)(0.3,-0.4)(0.6,-0.5)(0.9,-0.8)(1.2,-1.0)(1.5,-1.3)(1.8,-1.7)(2.1,-2.0)
+    };
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{Correla\c{c}\~ao de Spearman}
+
+Substitui os valores pelos seus postos (\emph{ranks}) antes de calcular a correla\c{c}\~ao de Pearson. \'E robusta a outliers e detecta qualquer rela\c{c}\~ao monot\^onica, n\~ao apenas linear.
+
+\subsection{Limita\c{c}\~oes}
+
+Correla\c{c}\~ao n\~ao implica causalidade. Al\'em disso, $r = 0$ n\~ao indica aus\^encia de rela\c{c}\~ao --- apenas aus\^encia de rela\c{c}\~ao \emph{linear}. O quartet de Anscombe ilustra isso: quatro conjuntos de dados com mesma m\'edia, vari\^ancia e correla\c{c}\~ao, mas distribui\c{c}\~oes completamente distintas.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Testes Estat\'isticos}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Teste $t$ e compara\c{c}\~ao entre conjuntos}
+
+Para comparar dois valores medidos $x_1 \pm u_1$ e $x_2 \pm u_2$ (independentes):
+\[
+  t = \frac{x_1 - x_2}{\sqrt{u_1^2 + u_2^2}}
+\]
+Se $|t| < 2$, os valores s\~ao compat\'iveis a 95\% de confian\c{c}a. Para comparar um resultado experimental $x \pm u$ com um valor te\'orico $x_\text{teo}$:
+\[
+  t = \frac{x - x_\text{teo}}{u}
+\]
+
+\subsection{Compara\c{c}\~ao experimento vs.\ teoria}
+
+A compatibilidade \'e avaliada pelo n\'umero de desvios padr\~ao de separa\c{c}\~ao entre o resultado e a previs\~ao te\'orica. O erro total inclui tanto a incerteza experimental quanto a incerteza da pr\'opria previs\~ao te\'orica, somados em quadratura.
+
+\subsection{Valor-$p$ e n\'ivel de signific\^ancia}
+
+O \textbf{valor-$p$} \'e a probabilidade de obter um resultado t\~ao extremo ou mais extremo do que o observado, supondo que a hip\'otese nula \'e verdadeira. N\~ao \'e a probabilidade de a hip\'otese ser falsa.
+
+O \textbf{n\'ivel de signific\^ancia} $\alpha$ \'e um limiar pr\'e-estabelecido (geralmente 0.05 ou 0.01). Se $p < \alpha$, rejeita-se a hip\'otese nula. A escolha de $\alpha$ \textbf{antes} da an\'alise \'e crucial --- escolh\^e-la depois dos dados \'e $p$-hacking.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Intervalos de Confian\c{c}a}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Um intervalo de confian\c{c}a de n\'ivel $(1-\alpha)$ \'e uma faixa $[a,b]$ tal que, se o experimento fosse repetido muitas vezes, $(1-\alpha)$ dos intervalos constru\'idos conteriam o verdadeiro valor do par\^ametro.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=5.5cm,
+  axis lines=left,
+  xlabel={$x$}, ylabel={$f(x;\mu,\sigma)$},
+  xmin=-4, xmax=4, ymin=0, ymax=0.45,
+  xtick={-3,-2,-1,0,1,2,3},
+  xticklabels={$-3\sigma$,$-2\sigma$,$-\sigma$,$0$,$\sigma$,$2\sigma$,$3\sigma$},
+  ytick=\empty,
+  tick label style={font=\scriptsize},
+  clip=false,
+  every axis plot/.append style={thick}
+]
+  \addplot[name path=gauss3, azul, domain=-4:4, samples=200]
+    {1/(sqrt(2*pi))*exp(-x^2/2)};
+  \path[name path=ax68] (axis cs:-1,0)--(axis cs:1,0);
+  \addplot[azul!40] fill between[of=gauss3 and ax68, soft clip={domain=-1:1}];
+  \path[name path=ax95a] (axis cs:-2,0)--(axis cs:-1,0);
+  \path[name path=ax95b] (axis cs:1,0)--(axis cs:2,0);
+  \addplot[azul!20] fill between[of=gauss3 and ax95a, soft clip={domain=-2:-1}];
+  \addplot[azul!20] fill between[of=gauss3 and ax95b, soft clip={domain=1:2}];
+  \path[name path=ax99a] (axis cs:-3,0)--(axis cs:-2,0);
+  \path[name path=ax99b] (axis cs:2,0)--(axis cs:3,0);
+  \addplot[azul!8] fill between[of=gauss3 and ax99a, soft clip={domain=-3:-2}];
+  \addplot[azul!8] fill between[of=gauss3 and ax99b, soft clip={domain=2:3}];
+  \draw[<->, azul!90, line width=0.9pt] (axis cs:-1,-0.06)--(axis cs:1,-0.06)
+    node[midway, below, font=\scriptsize\bfseries] {68.3\%};
+  \draw[<->, azul!65, line width=0.9pt] (axis cs:-2,-0.11)--(axis cs:2,-0.11)
+    node[midway, below, font=\scriptsize] {95.4\%};
+  \draw[<->, azul!40, line width=0.9pt] (axis cs:-3,-0.16)--(axis cs:3,-0.16)
+    node[midway, below, font=\scriptsize] {99.7\%};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+Para amostra com $n$ pequeno, os intervalos de confian\c{c}a usam a distribui\c{c}\~ao $t$ em vez da normal:
+\[
+  \mu \in \left[\bar{x} - t_{\alpha/2,\,\nu}\frac{s}{\sqrt{n}},\; \bar{x} + t_{\alpha/2,\,\nu}\frac{s}{\sqrt{n}}\right], \quad \nu = n-1
+\]
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Outliers}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Um outlier \'e um ponto que se desvia notavelmente do padr\~ao do restante dos dados. A quest\~ao central n\~ao \'e remov\^e-los automaticamente, mas entender sua origem.
+
+\subsection{Crit\'erio $3\sigma$ e \textit{z}-score}
+
+\[
+  z_i = \frac{x_i - \bar{x}}{s}
+\]
+Pontos com $|z_i| > 3$ s\~ao suspeitos. Em uma distribui\c{c}\~ao normal, apenas 0.27\% dos pontos deveria cair al\'em de $3\sigma$.
+
+\atencao{O crit\'erio $3\sigma$ usa $\bar{x}$ e $s$ que s\~ao influenciados pelo pr\'oprio outlier --- o que pode mascarar outliers extremos em amostras pequenas (efeito de mascaramento). O teste de Grubbs \'e mais adequado nesses casos.}
+
+\subsection{Teste de Grubbs}
+
+Testa formalmente se o ponto mais extremo \'e um outlier:
+\[
+  G = \frac{\max_i|x_i - \bar{x}|}{s}
+\]
+Compara-se $G$ com o valor cr\'itico tabelado para o tamanho amostral $n$ e o n\'ivel de signific\^ancia escolhido.
+
+\subsection{Quando remover ou manter}
+
+Um outlier deve ser removido \textbf{somente} se h\'a causa f\'isica identificada e documentada (erro de leitura, interfer\^encia externa, equipamento falhando). Remover sem justificativa f\'isica \'e manipula\c{c}\~ao de dados. Se mantidos, deve-se verificar a robustez das conclus\~oes com e sem os pontos suspeitos.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Metrologia Experimental}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Calibra\c{c}\~ao e rastreabilidade}
+
+\textbf{Calibra\c{c}\~ao} \'e o processo de comparar um instrumento com um padr\~ao de refer\^encia de incerteza conhecida e menor. O resultado \'e uma curva ou tabela de corre\c{c}\~ao, mais a incerteza do processo.
+
+\textbf{Rastreabilidade} significa que a cadeia de calibra\c{c}\~oes pode ser ligada a padr\~oes nacionais ou internacionais (SI) por compara\c{c}\~oes documentadas. Sem rastreabilidade, uma medi\c{c}\~ao n\~ao tem ancoragem absoluta.
+
+\subsection{Resolu\c{c}\~ao, sensibilidade, linearidade e histerese}
+
+\textbf{Sensibilidade:} varia\c{c}\~ao da sa\'ida por varia\c{c}\~ao unit\'aria da entrada.
+
+\textbf{Linearidade:} m\'aximo desvio entre a curva real e a reta de melhor ajuste, expresso em percentual do fundo de escala.
+
+\textbf{Histerese:} diferen\c{c}a entre leituras ao aumentar e ao diminuir o est\'imulo. Presente em sistemas com mem\'oria mec\^anica ou magn\'etica.
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=7.5cm, height=5cm,
+    axis lines=left,
+    xlabel={Est\'imulo}, ylabel={Leitura},
+    xmin=0, xmax=5, ymin=0, ymax=5.5,
+    xtick=\empty, ytick=\empty,
+    title={\small Histerese}, title style={font=\small\bfseries},
+    clip=false
+  ]
+    \addplot[azul, thick, -{Stealth}] coordinates {(0,0)(1,1.15)(2,2.2)(3,3.25)(4,4.3)(5,5)};
+    \addplot[vermelho, thick, -{Stealth}] coordinates {(5,5)(4,3.8)(3,2.85)(2,1.9)(1,0.95)(0,0.1)};
+    \draw[<->, cinza, dashed] (axis cs:3,2.85) -- (axis cs:3,3.25)
+      node[midway, right, font=\small] {$h$};
+    \node[text=azul, font=\small] at (axis cs:0.9,1.6) {$\uparrow$};
+    \node[text=vermelho, font=\small] at (axis cs:0.9,0.5) {$\downarrow$};
+    % Ideal (linha pontilhada)
+    \addplot[cinza, dotted, thin, domain=0:5] {x};
+    \node[text=cinza, font=\scriptsize] at (axis cs:4.4,3.8) {ideal};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Ru\'ido Experimental}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Tipos de ru\'ido}
+
+\textbf{Ru\'ido branco} tem densidade espectral de pot\^encia constante em todas as frequ\^encias: no dom\'inio do tempo, \'e um sinal sem correla\c{c}\~ao entre instantes consecutivos. \textbf{Ru\'ido gaussiano} \'e ru\'ido branco com distribui\c{c}\~ao de amplitude normal --- o modelo mais comum para ru\'ido eletr\^onico t\'ermico (ru\'ido Johnson-Nyquist). Al\'em disso, ru\'ido $1/f$ (flicker) domina em baixas frequ\^encias e est\'a presente em amplificadores eletr\^onicos e em muitos processos naturais.
+
+\subsection{Rela\c{c}\~ao sinal-ru\'ido}
+
+\[
+  \text{SNR} = \frac{P_\text{sinal}}{P_\text{ru\'ido}}, \qquad
+  \text{SNR}_\text{dB} = 10\log_{10}\!\left(\frac{P_s}{P_n}\right)
+\]
+
+\subsection{Filtragem de dados}
+
+\begin{itemize}
+  \item \textbf{M\'edia m\'ovel:} substitui cada ponto pela m\'edia de uma janela centrada. Atenua ru\'ido de alta frequ\^encia mas distorce bordas e reduz resolu\c{c}\~ao temporal.
+  \item \textbf{Filtro Savitzky-Golay:} ajusta um polin\^omio local por m\'inimos quadrados. Preserva melhor a forma dos picos.
+  \item \textbf{Filtro passa-baixa (Butterworth, etc.):} elimina componentes acima da frequ\^encia de corte com atenua\c{c}\~ao controlada.
+\end{itemize}
+
+\atencao{Toda filtragem \'e uma escolha de modelo impl\'icita. Filtrar demais \'e jogar fora informa\c{c}\~ao real. Verifique se a filtragem n\~ao introduz artefatos (ringing em filtros de fase n\~ao-linear, por exemplo).}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{An\'alise Espectral}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{S\'erie de Fourier e FFT}
+
+Qualquer sinal peri\'odico pode ser decomposto em somas de senos e cossenos (s\'erie de Fourier). Para sinais discretos e finitos, a Transformada Discreta de Fourier (DFT) realiza essa decomposi\c{c}\~ao:
+\[
+  X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i kn/N}, \quad k = 0, 1, \ldots, N-1
+\]
+A FFT \'e um algoritmo que computa a DFT em $O(N\log N)$ opera\c{c}\~oes (em vez de $O(N^2)$).
+
+\subsection{Espectro de pot\^encia e frequ\^encias dominantes}
+
+O espectro de pot\^encia $|X_k|^2$ em fun\c{c}\~ao da frequ\^encia $f_k = k/(N\Delta t)$ revela quais frequ\^encias carregam mais energia no sinal. A resolu\c{c}\~ao em frequ\^encia \'e $\Delta f = 1/(N\Delta t)$: aumentar o tempo total de aquisi\c{c}\~ao melhora a resolu\c{c}\~ao espectral.
+
+\begin{center}
+\begin{tikzpicture}
+  \begin{axis}[
+    name=timeplot,
+    width=6.5cm, height=4cm,
+    axis lines=left,
+    xlabel={\scriptsize $t$\ (s)}, ylabel={\scriptsize $x(t)$},
+    xmin=0, xmax=6.28, ymin=-2.8, ymax=2.8,
+    xtick=\empty, ytick=\empty,
+    title={\small Sinal no tempo},
+    title style={font=\small\bfseries},
+    clip=false
+  ]
+    \addplot[azul, thick, domain=0:6.28, samples=250]
+      {1.5*sin(deg(x)) + 0.5*sin(deg(3*x)) + 0.15*sin(deg(10*x+1))};
+  \end{axis}
+  \begin{axis}[
+    name=freqplot,
+    at={(timeplot.east)}, anchor=west, xshift=1.5cm,
+    width=6.5cm, height=4cm,
+    ybar, bar width=9pt,
+    axis lines=left,
+    xlabel={\scriptsize Frequ\^encia\ (Hz)}, ylabel={\scriptsize $|X_k|^2$},
+    xmin=0, xmax=5.5, ymin=0, ymax=2.5,
+    xtick={1,2,3,4,5}, ytick=\empty,
+    tick label style={font=\scriptsize},
+    title={\small Espectro de pot\^encia},
+    title style={font=\small\bfseries}
+  ]
+    \addplot[fill=azul!55, draw=azul] coordinates {
+      (1,2.25)(2,0.10)(3,0.25)(4,0.06)(5,0.02)
+    };
+    \draw[vermelho, dashed, line width=0.9pt] (axis cs:1,0)--(axis cs:1,2.25);
+    \draw[vermelho, dashed, line width=0.9pt] (axis cs:3,0)--(axis cs:3,0.25);
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{S\'eries Temporais}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Autocorrela\c{c}\~ao e tempo de correla\c{c}\~ao}
+
+A autocorrela\c{c}\~ao de um sinal $x(t)$ com atraso $\tau$ \'e:
+\[
+  R(\tau) = \frac{1}{N}\sum_{i} x(t_i)\,x(t_i + \tau)
+\]
+Para ru\'ido branco, $R(\tau) = 0$ para $\tau \neq 0$. O tempo de correla\c{c}\~ao $\tau_c$ indica por quanto tempo o sistema ``lembra'' seu estado passado. Medi\c{c}\~oes separadas por $\Delta t < \tau_c$ n\~ao s\~ao estatisticamente independentes --- o que viola uma hip\'otese comum em an\'alise.
+
+\subsection{Drift experimental}
+
+Drift \'e uma varia\c{c}\~ao lenta e monot\^onica do sinal ao longo do tempo, causada por varia\c{c}\~oes de temperatura, fadiga do material ou envelhecimento do sensor. \'E detectado analisando a tend\^encia de longo prazo dos res\'iduos de um ajuste. Estrat\'egias de mitiga\c{c}\~ao: intercalar medi\c{c}\~oes de refer\^encia, realizar medi\c{c}\~oes sim\'etricas, ou modelar o drift explicitamente.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Planejamento Experimental}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Um experimento mal planejado pode produzir dados que n\~ao respondem \`a pergunta de interesse, independentemente de qu\~ao sofisticada seja a an\'alise posterior.
+
+\subsection{Vari\'aveis e controles}
+
+\begin{itemize}
+  \item \textbf{Vari\'avel independente:} aquela que o experimentador controla e varia deliberadamente.
+  \item \textbf{Vari\'avel dependente:} aquela medida como resposta.
+  \item \textbf{Vari\'aveis de controle:} todas as demais que poderiam afetar o resultado e devem ser mantidas constantes ou monitoradas.
+\end{itemize}
+
+Identificar vari\'aveis de controle \'e o passo mais cr\'itico: uma vari\'avel de confundimento n\~ao controlada invalida qualquer conclus\~ao causal.
+
+\subsection{N\'umero de medi\c{c}\~oes, repetibilidade e reprodutibilidade}
+
+\textbf{Repetibilidade} \'e a concord\^ancia entre medi\c{c}\~oes feitas pelo mesmo operador, no mesmo equipamento, em curto intervalo de tempo. \textbf{Reprodutibilidade} \'e a concord\^ancia entre medi\c{c}\~oes feitas em condi\c{c}\~oes diferentes (operadores, laborat\'orios, dias).
+
+Uma regra pr\'atica: $n \geq 10$ para estimativas robustas de desvio padr\~ao; $n \geq 30$ para que a distribui\c{c}\~ao da m\'edia convirja bem para a normal.
+
+\subsection{Randomiza\c{c}\~ao}
+
+Randomizar a ordem das medi\c{c}\~oes protege contra efeitos sistem\'aticos correlacionados com o tempo (drift). Se medir $A$ antes de $B$ sistematicamente, qualquer drift introduz um vi\'es artificial na compara\c{c}\~ao $A$ vs $B$. A randomiza\c{c}\~ao converte esses efeitos sistem\'aticos em ru\'ido aleat\'orio, que pode ser tratado estatisticamente.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Sele\c{c}\~ao de Modelos}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Overfitting e underfitting}
+
+\textbf{Underfitting:} o modelo \'e simples demais --- res\'iduos t\^em estrutura sistem\'atica. \textbf{Overfitting:} o modelo \'e complexo demais e ajusta o ru\'ido, n\~ao apenas o sinal --- generaliza mal para novos dados.
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \i/\label/\xsh/\col in {
+    1/Underfitting/0/vermelho,
+    2/{Bom ajuste}/5.5/verde,
+    3/Overfitting/11/laranja
+  }{
+    \begin{scope}[xshift=\xsh cm]
+    \begin{axis}[
+      width=5cm, height=4.2cm,
+      axis lines=left,
+      xmin=-0.2, xmax=4.2, ymin=-0.5, ymax=5,
+      xtick=\empty, ytick=\empty,
+      title={\small \label},
+      title style={font=\small\bfseries, text=\col}
+    ]
+      \addplot[only marks, mark=*, mark size=1.5pt, azul] coordinates {
+        (0.3,0.5)(0.7,1.2)(1.0,0.8)(1.5,1.8)(1.8,2.5)(2.2,2.1)(2.6,3.0)(3.0,2.8)(3.4,3.8)(3.8,4.1)
+      };
+      \ifnum\i=1
+        \addplot[\col, thick, domain=0.1:4, samples=60] {0.96*x + 0.2};
+      \fi
+      \ifnum\i=2
+        \addplot[\col, thick, domain=0.1:4, samples=60] {-0.05*x^3+0.38*x^2+0.3*x+0.3};
+      \fi
+      \ifnum\i=3
+        \addplot[\col, thick, domain=0.15:3.9, samples=200]
+          {0.4+1.3*x-0.9*x^2+0.45*x^3-0.09*x^4+0.007*x^5+0.3*sin(deg(5*x))};
+      \fi
+    \end{axis}
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{center}
+
+\subsection{Crit\'erios de informa\c{c}\~ao: AIC e BIC}
+
+Para comparar modelos com diferentes n\'umeros de par\^ametros $p$:
+\[
+  \text{AIC} = 2p - 2\ln(\hat{L}), \qquad \text{BIC} = p\ln(n) - 2\ln(\hat{L})
+\]
+onde $\hat{L}$ \'e a m\'axima verossimilhan\c{c}a do modelo. O melhor modelo \textbf{minimiza} o crit\'erio. O BIC penaliza par\^ametros extras mais fortemente do que o AIC (fator $\ln n$ vs $2$), favorecendo modelos mais parcimoniosos. Diferen\c{c}as de AIC $> 4$ ou BIC $> 6$ s\~ao consideradas evid\^encia substancial contra o modelo de maior valor.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{M\'etodos de Monte Carlo}
+% ═══════════════════════════════════════════════════════════════════════════
+
+Monte Carlo \'e uma fam\'ilia de t\'ecnicas que usa amostragem aleat\'oria para resolver problemas intrat\'aveis analiticamente.
+
+\subsection{Propaga\c{c}\~ao de incertezas por Monte Carlo}
+
+Em vez de propagar incertezas por derivadas parciais, sorteia-se $N$ amostras para cada entrada $X_i$ segundo sua distribui\c{c}\~ao, calcula-se $Y = f(\bm{X})$ para cada conjunto amostrado, e analisa-se a distribui\c{c}\~ao resultante de $Y$.
+
+A vantagem \'e que n\~ao exige linearidade nem derivadas anal\'iticas --- funciona para qualquer fun\c{c}\~ao $f$. A desvantagem \'e o custo computacional: $N = 10^4$ a $10^6$ amostras s\~ao t\'ipicas.
+
+\begin{center}
+\begin{tikzpicture}
+  \node[draw, rounded corners=3pt, fill=azul!10, minimum width=3.5cm, minimum height=0.75cm,
+    font=\small, line width=0.5pt] (inp) at (0,0) {Distribui\c{c}\~oes de $X_i$};
+  \node[draw, rounded corners=3pt, fill=verde!10, minimum width=3.5cm, minimum height=0.75cm,
+    font=\small, line width=0.5pt] (sample) at (0,-1.4) {Amostrar $N$ realiza\c{c}\~oes};
+  \node[draw, rounded corners=3pt, fill=verde!10, minimum width=3.5cm, minimum height=0.75cm,
+    font=\small, line width=0.5pt] (calc) at (0,-2.8) {Calcular $y^{(k)} = f(\bm{x}^{(k)})$};
+  \node[draw, rounded corners=3pt, fill=lilas!10, minimum width=3.5cm, minimum height=0.75cm,
+    font=\small, line width=0.5pt] (out) at (0,-4.2) {Distribui\c{c}\~ao de $Y$: $u$, $U$, IC};
+  \draw[-{Stealth}] (inp) -- (sample);
+  \draw[-{Stealth}] (sample) -- (calc);
+  \draw[-{Stealth}] (calc) -- (out);
+  \begin{axis}[
+    at={(3.0cm,-4.5cm)}, anchor=west,
+    width=5.5cm, height=5cm,
+    ybar, bar width=9pt,
+    axis lines=left,
+    xlabel={\scriptsize $y$}, ylabel={\scriptsize Contagem},
+    xmin=0.5, xmax=5.5, ymin=0, ymax=430,
+    xtick=\empty, ytick=\empty,
+    title={\small Histograma de $Y$},
+    title style={font=\small\bfseries}
+  ]
+    \addplot[fill=lilas!50, draw=lilas!80] coordinates {
+      (1,38)(1.5,88)(2,195)(2.5,375)(3,410)(3.5,298)(4,165)(4.5,78)(5,28)
+    };
+    \draw[vermelho, dashed, line width=1pt] (axis cs:3.05,0) -- (axis cs:3.05,410);
+    \node[text=vermelho, font=\scriptsize, right] at (axis cs:3.05,420) {$\bar{y}$};
+  \end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection{An\'alise de sensibilidade}
+
+Os \'indices de Sobol quantificam a contribui\c{c}\~ao de cada entrada para a vari\^ancia de $Y$:
+\[
+  S_i = \frac{\Var[\E(Y|X_i)]}{\Var(Y)}
+\]
+Isso guia onde concentrar esfor\c{c}os de redu\c{c}\~ao de incerteza: a entrada com maior $S_i$ \'e a mais cr\'itica.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Ferramentas Computacionais}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Ecossistema Python para an\'alise de dados}
+
+\textbf{NumPy} \'e a base: arrays $N$-dimensionais e opera\c{c}\~oes vetorizadas eficientes. Opera\c{c}\~oes elementares sobre arrays de $10^6$ elementos s\~ao tipicamente 100$\times$ mais r\'apidas do que loops Python equivalentes.
+
+\textbf{SciPy} oferece: \texttt{scipy.stats} para distribui\c{c}\~oes e testes estat\'isticos; \texttt{scipy.optimize} para ajuste de curvas; \texttt{scipy.signal} para filtragem e an\'alise espectral; \texttt{scipy.fft} para transformadas.
+
+\textbf{Pandas} fornece DataFrames: tabelas com \'indices e r\'otulos, ideais para dados experimentais com metadados e s\'eries temporais.
+
+\textbf{Matplotlib} \'e a biblioteca padr\~ao de visualiza\c{c}\~ao. Distinguir entre a interface orientada a objetos (\texttt{fig, ax = plt.subplots()}) e a procedural (\texttt{plt.plot()}) \'e importante: a orientada a objetos \'e mais robusta para figuras complexas.
+
+\subsection{Ajustes com Python}
+
+\begin{mdframed}[backgroundcolor=bglight, linecolor=linha, linewidth=0.6pt,
+  innerleftmargin=10pt, innerrightmargin=10pt, innertopmargin=8pt, innerbottommargin=8pt,
+  skipabove=6pt, skipbelow=6pt]
+\texttt{\small
+from scipy.optimize import curve\_fit\\
+import numpy as np\\[4pt]
+def modelo(x, A, b, c):\\
+\quad return A * np.exp(-b * x) + c\\[4pt]
+popt, pcov = curve\_fit(modelo, x\_data, y\_data,\\
+\quad\quad\quad\quad\quad\quad\quad\quad\quad sigma=y\_err,\,absolute\_sigma=True)\\[4pt]
+perr = np.sqrt(np.diag(pcov))\quad\# incertezas dos par\^ametros\\
+corr = pcov / np.outer(perr, perr)\quad\# matriz de correla\c{c}\~ao
+}
+\end{mdframed}
+
+O par\^ametro \texttt{absolute\_sigma=True} \'e essencial: garante que \texttt{pcov} tenha escala absoluta. Sem ele, as incertezas dos par\^ametros s\~ao normalizadas pelo $\chi^2$, o que pode mascarar um mau ajuste.
+
+% ═══════════════════════════════════════════════════════════════════════════
+\section{Boas Pr\'aticas Cient\'ificas}
+% ═══════════════════════════════════════════════════════════════════════════
+
+\subsection{Apresenta\c{c}\~ao de tabelas e gr\'aficos}
+
+\textbf{Tabelas} devem ter: cabe\c{c}alho com nome e unidade de cada grandeza; valores alinhados pelo ponto decimal; incertezas na mesma coluna ou em coluna adjacente; fonte identificada se os dados s\~ao externos.
+
+\textbf{Gr\'aficos} devem ter: eixos rotulados com nome e unidade; fonte e tamanho leg\'iveis em impress\~ao e proje\c{c}\~ao; barras de erro com crit\'erio especificado; legenda quando h\'a mais de uma s\'erie; raz\~ao de aspecto que respeite a informa\c{c}\~ao.
+
+\subsection{Relato de incertezas}
+
+O padr\~ao GUM recomenda reportar:
+\begin{enumerate}
+  \item Valor central e incerteza padr\~ao: $x = (a \pm b)$ [unidade]
+  \item Ou: valor central, incerteza expandida e fator de cobertura: $x = a \pm U$ [unidade], $k=2$, $p=95\%$
+  \item O n\'umero de graus de liberdade efetivos quando relevante
+\end{enumerate}
+
+\subsection{Reprodutibilidade e transpar\^encia}
+
+Reprodutibilidade exige que todos os passos --- coleta, processamento, an\'alise --- sejam documentados com detalhe suficiente para que outro pesquisador possa replicar o resultado. No m\'inimo: protocolo experimental escrito, dados brutos preservados, scripts de an\'alise comentados e versionados.
+
+No IYPT, a transpar\^encia sobre escolhas de an\'alise (por que esse modelo? por que esse corte de dados?) \'e parte da avalia\c{c}\~ao cient\'ifica.
+
+\destaque{
+\textbf{Regra de ouro:} um resultado cient\'ifico sem incerteza, sem m\'etodo de an\'alise documentado, e sem dados brutos acess\'iveis n\~ao \'e um resultado --- \'e uma alega\c{c}\~ao.
+}
+
+\end{document}
